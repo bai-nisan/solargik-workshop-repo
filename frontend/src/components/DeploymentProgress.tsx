@@ -1,5 +1,17 @@
 import React from "react";
 import { Deployment, DeploymentStatus, DeploymentStepStatus } from "../types";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardFooter,
+} from "./ui/card";
+import { Badge } from "./ui/badge";
+import { Progress } from "./ui/progress";
+import { Alert, AlertDescription } from "./ui/alert";
+import { AlertTriangle } from "lucide-react";
 
 interface DeploymentProgressProps {
   deployment: Deployment;
@@ -8,20 +20,20 @@ interface DeploymentProgressProps {
 const DeploymentProgress: React.FC<DeploymentProgressProps> = ({
   deployment,
 }) => {
-  const getStatusColor = (status: DeploymentStatus) => {
+  const getStatusVariant = (status: DeploymentStatus) => {
     switch (status) {
       case DeploymentStatus.Pending:
-        return "bg-gray-500";
+        return "secondary";
       case DeploymentStatus.InProgress:
-        return "bg-blue-500";
+        return "default";
       case DeploymentStatus.Completed:
-        return "bg-green-500";
+        return "default";
       case DeploymentStatus.Failed:
-        return "bg-red-500";
+        return "destructive";
       case DeploymentStatus.Cancelled:
-        return "bg-yellow-500";
+        return "outline";
       default:
-        return "bg-gray-500";
+        return "secondary";
     }
   };
 
@@ -77,100 +89,98 @@ const DeploymentProgress: React.FC<DeploymentProgressProps> = ({
   };
 
   return (
-    <div className="card p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h3 className="text-lg font-semibold text-gray-900">
-            Deployment to{" "}
-            {deployment.device?.name || `Device ${deployment.deviceId}`}
-          </h3>
-          <p className="text-sm text-gray-600">
-            Firmware: {deployment.firmwareVersion}
-          </p>
-        </div>
-        <div className="flex items-center space-x-2">
-          <span
-            className={`px-3 py-1 rounded-full text-sm font-medium text-white ${getStatusColor(
-              deployment.status
-            )}`}
-          >
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <CardTitle>
+              Deployment to{" "}
+              {deployment.device?.name || `Device ${deployment.deviceId}`}
+            </CardTitle>
+            <CardDescription>
+              Firmware: {deployment.firmwareVersion}
+            </CardDescription>
+          </div>
+          <Badge variant={getStatusVariant(deployment.status)}>
             {getStatusText(deployment.status)}
-          </span>
+          </Badge>
         </div>
-      </div>
+      </CardHeader>
 
-      {/* Progress Bar */}
-      <div className="mb-6">
-        <div className="flex justify-between items-center mb-2">
-          <span className="text-sm font-medium text-gray-700">Progress</span>
-          <span className="text-sm text-gray-500">
-            {deployment.progressPercentage}%
-          </span>
+      <CardContent className="space-y-6">
+        {/* Progress Bar */}
+        <div className="space-y-2">
+          <div className="flex justify-between items-center">
+            <span className="text-sm font-medium">Progress</span>
+            <span className="text-sm text-muted-foreground">
+              {deployment.progressPercentage}%
+            </span>
+          </div>
+          <Progress value={deployment.progressPercentage} className="w-full" />
         </div>
-        <div className="progress-bar">
-          <div
-            className="progress-fill"
-            style={{ width: `${deployment.progressPercentage}%` }}
-          ></div>
-        </div>
-      </div>
 
-      {/* Description */}
-      {deployment.description && (
-        <div className="mb-6">
-          <p className="text-sm text-gray-600">{deployment.description}</p>
-        </div>
-      )}
+        {/* Description */}
+        {deployment.description && (
+          <div>
+            <p className="text-sm text-muted-foreground">
+              {deployment.description}
+            </p>
+          </div>
+        )}
 
-      {/* Error Message */}
-      {deployment.errorMessage && (
-        <div className="mb-6 p-3 bg-red-50 border border-red-200 rounded-md">
-          <p className="text-sm text-red-700">{deployment.errorMessage}</p>
-        </div>
-      )}
+        {/* Error Message */}
+        {deployment.errorMessage && (
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertDescription>{deployment.errorMessage}</AlertDescription>
+          </Alert>
+        )}
 
-      {/* Deployment Steps */}
-      {deployment.steps && deployment.steps.length > 0 && (
-        <div>
-          <h4 className="text-md font-medium text-gray-900 mb-4">
-            Deployment Steps
-          </h4>
-          <div className="space-y-3">
-            {deployment.steps
-              .sort((a, b) => a.order - b.order)
-              .map((step) => (
-                <div key={step.id} className="flex items-center space-x-3">
-                  <span className="text-lg">{getStepIcon(step.status)}</span>
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2">
-                      <span
-                        className={`font-medium ${getStepStatusColor(
-                          step.status
-                        )}`}
-                      >
-                        {step.name}
-                      </span>
-                      {step.status === DeploymentStepStatus.InProgress && (
-                        <span className="animate-spin">🔄</span>
+        {/* Deployment Steps */}
+        {deployment.steps && deployment.steps.length > 0 && (
+          <div className="space-y-4">
+            <h4 className="text-sm font-medium">Deployment Steps</h4>
+            <div className="space-y-3">
+              {deployment.steps
+                .sort((a, b) => a.order - b.order)
+                .map((step) => (
+                  <div key={step.id} className="flex items-start space-x-3">
+                    <span className="text-lg mt-0.5">
+                      {getStepIcon(step.status)}
+                    </span>
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center space-x-2">
+                        <span
+                          className={`font-medium text-sm ${getStepStatusColor(
+                            step.status
+                          )}`}
+                        >
+                          {step.name}
+                        </span>
+                        {step.status === DeploymentStepStatus.InProgress && (
+                          <span className="animate-spin">🔄</span>
+                        )}
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        {step.description}
+                      </p>
+                      {step.errorMessage && (
+                        <Alert variant="destructive" className="mt-2">
+                          <AlertDescription className="text-xs">
+                            {step.errorMessage}
+                          </AlertDescription>
+                        </Alert>
                       )}
                     </div>
-                    <p className="text-sm text-gray-500">{step.description}</p>
-                    {step.errorMessage && (
-                      <p className="text-sm text-red-600 mt-1">
-                        {step.errorMessage}
-                      </p>
-                    )}
                   </div>
-                </div>
-              ))}
+                ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </CardContent>
 
-      {/* Timestamps */}
-      <div className="mt-6 pt-4 border-t border-gray-200">
-        <div className="grid grid-cols-2 gap-4 text-sm text-gray-500">
+      <CardFooter className="border-t pt-6">
+        <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground w-full">
           <div>
             <span className="font-medium">Started:</span>{" "}
             {new Date(deployment.startedAt).toLocaleString()}
@@ -182,8 +192,8 @@ const DeploymentProgress: React.FC<DeploymentProgressProps> = ({
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </CardFooter>
+    </Card>
   );
 };
 
