@@ -1,33 +1,58 @@
 import React from "react";
 import { useDeployments } from "../hooks/useDeployments";
 import DeploymentProgress from "./DeploymentProgress";
+import { Alert, AlertDescription } from "./ui/alert";
+import { Skeleton } from "./ui/skeleton";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 const DeploymentList: React.FC = () => {
   const { data: deployments, isLoading, error } = useDeployments();
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
-        <span className="ml-2 text-gray-600">Loading deployments...</span>
+      <div className="space-y-6">
+        <div className="flex items-center justify-center py-8">
+          <Loader2 className="h-8 w-8 animate-spin" />
+          <span className="ml-2 text-muted-foreground">
+            Loading deployments...
+          </span>
+        </div>
+        {/* Loading skeletons */}
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="p-6 rounded-lg border shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="space-y-2">
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+              <Skeleton className="h-6 w-20" />
+            </div>
+            <Skeleton className="h-2 w-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-md p-4">
-        <p className="text-red-700">
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
           Error loading deployments. Please try again.
-        </p>
-      </div>
+        </AlertDescription>
+      </Alert>
     );
   }
 
   if (!deployments || deployments.length === 0) {
     return (
-      <div className="text-center py-8">
-        <p className="text-gray-500">No deployments found.</p>
+      <div className="text-center py-12">
+        <p className="text-muted-foreground">No deployments found.</p>
       </div>
     );
   }

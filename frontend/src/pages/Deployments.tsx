@@ -3,14 +3,14 @@ import DeploymentList from "../components/DeploymentList";
 
 const Deployments: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto py-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
+        <div className="mb-8 space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">
             IoT Device Deployments
           </h1>
-          <p className="mt-2 text-gray-600">
+          <p className="text-muted-foreground">
             Monitor firmware deployment progress across your solar tracking
             devices
           </p>
